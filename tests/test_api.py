@@ -9,6 +9,7 @@ import pytest
 
 from analytics.schema import connect_db, init_schema
 from analytics.utility_intel import get_utility_heatmap
+import backend.main as backend_main
 from backend.main import app
 
 
@@ -104,6 +105,30 @@ def test_health_and_missing_db(seeded_db: Path, tmp_path: Path, monkeypatch: pyt
 
     resp_503 = client.get("/api/matches")
     assert resp_503.status_code == 503
+
+
+def test_readonly_connections_use_resource_limits(
+    seeded_db: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    original_connect = backend_main.duckdb.connect
+    connection_calls: list[tuple[tuple[object, ...], dict[str, object]]] = []
+
+    def recording_connect(*args: object, **kwargs: object):
+        connection_calls.append((args, kwargs.copy()))
+        return original_connect(*args, **kwargs)
+
+    monkeypatch.setattr(backend_main.duckdb, "connect", recording_connect)
+    client = TestClient(app)
+
+    assert client.get("/api/health").status_code == 200
+    assert client.get("/api/matches").status_code == 200
+    assert len(connection_calls) == 2
+    for args, kwargs in connection_calls:
+        assert args == (str(seeded_db),)
+        assert kwargs == {
+            "read_only": True,
+            "config": {"memory_limit": "192MB", "threads": "1"},
+        }
 
 
 def test_matches_endpoint(seeded_db: Path) -> None:

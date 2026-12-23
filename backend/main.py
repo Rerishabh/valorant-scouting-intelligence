@@ -29,6 +29,10 @@ logger = logging.getLogger("backend")
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DB_RELATIVE = Path("data/valorant_intel.duckdb")
 DIST_DIR = REPO_ROOT / "frontend" / "dist"
+DUCKDB_CONFIG = {
+    "memory_limit": "192MB",
+    "threads": "1",
+}
 
 
 def resolve_db_path() -> Path:
@@ -50,7 +54,11 @@ def get_readonly_conn() -> Iterator[duckdb.DuckDBPyConnection]:
         )
     conn: duckdb.DuckDBPyConnection | None = None
     try:
-        conn = duckdb.connect(str(db_path), read_only=True)
+        conn = duckdb.connect(
+            str(db_path),
+            read_only=True,
+            config=DUCKDB_CONFIG,
+        )
     except Exception as exc:
         logger.exception("Database connection error: %s", exc)
         raise HTTPException(
@@ -261,7 +269,11 @@ def health_check() -> HealthResponse:
     if db_path.is_file():
         conn: duckdb.DuckDBPyConnection | None = None
         try:
-            conn = duckdb.connect(str(db_path), read_only=True)
+            conn = duckdb.connect(
+                str(db_path),
+                read_only=True,
+                config=DUCKDB_CONFIG,
+            )
             conn.execute("SELECT 1").fetchone()
             available = True
         except Exception:

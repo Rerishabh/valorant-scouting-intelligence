@@ -21,4 +21,4 @@ ENV PORT=8080
 ENV DB_PATH=/app/data/valorant_intel.duckdb
 EXPOSE 8080
 
-CMD ["sh", "-c", "uvicorn backend.main:app --host 0.0.0.0 --port ${PORT:-8080}"]
+CMD ["sh", "-c", "exec uvicorn backend.main:app --host 0.0.0.0 --port ${PORT:-8080} --workers 1 --limit-concurrency 8"]

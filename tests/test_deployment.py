@@ -1,4 +1,6 @@
+import json
 from pathlib import Path
+import shlex
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -72,3 +74,20 @@ def test_frontend_is_not_mounted_without_a_production_build(tmp_path: Path) -> N
 
     response = TestClient(app).get("/")
     assert response.status_code == 404
+
+
+def test_dockerfile_uses_bounded_port_aware_uvicorn_command() -> None:
+    dockerfile = Path(__file__).resolve().parents[1] / "Dockerfile"
+    command_line = next(
+        line for line in dockerfile.read_text(encoding="utf-8").splitlines()
+        if line.startswith("CMD ")
+    )
+    command = json.loads(command_line.removeprefix("CMD "))
+
+    assert command[:2] == ["sh", "-c"]
+    arguments = shlex.split(command[2])
+    assert arguments[:3] == ["exec", "uvicorn", "backend.main:app"]
+    assert arguments[arguments.index("--host") + 1] == "0.0.0.0"
+    assert arguments[arguments.index("--port") + 1] == "${PORT:-8080}"
+    assert arguments[arguments.index("--workers") + 1] == "1"
+    assert arguments[arguments.index("--limit-concurrency") + 1] == "8"
