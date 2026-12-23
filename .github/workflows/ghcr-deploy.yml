@@ -1,0 +1,140 @@
+name: Build and publish private GHCR image
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/rerishabh/valorant-tactical-intel:latest
+  EXPECTED_DATABASE_SHA256: 402C2BF31E3FEF1DEA79A0A92F714897E26344A380F958576460CA90DB007CDB
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Validate workflow branch
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "::error::Run this workflow from the main branch only."
+            exit 1
+          fi
+
+      - name: Download database to runner temporary storage
+        shell: bash
+        env:
+          DOWNLOAD_PATH: ${{ runner.temp }}/valorant_intel.duckdb
+          CURL_ERROR_PATH: ${{ runner.temp }}/database-download-error.txt
+        run: |
+          release_asset_url="https://github.com/Rerishabh/valorant-scouting-intelligence/releases/download/db-v1/valorant_intel.duckdb"
+          if ! curl \
+            --fail \
+            --silent \
+            --show-error \
+            --location \
+            --proto '=https' \
+            --proto-redir '=https' \
+            --connect-timeout 30 \
+            --max-time 300 \
+            --max-filesize 104857600 \
+            --output "$DOWNLOAD_PATH" \
+            "$release_asset_url" 2>"$CURL_ERROR_PATH"; then
+            echo "::error::Public database release download failed; response details were suppressed."
+            exit 1
+          fi
+          if [[ ! -s "$DOWNLOAD_PATH" ]]; then
+            echo "::error::Database release asset is missing or empty."
+            exit 1
+          fi
+          actual_asset_size="$(stat -c '%s' "$DOWNLOAD_PATH")"
+          if (( actual_asset_size > 104857600 )); then
+            echo "::error::Database release asset exceeds the 100 MiB safety limit."
+            exit 1
+          fi
+
+      - name: Verify database SHA-256
+        shell: bash
+        env:
+          DOWNLOAD_PATH: ${{ runner.temp }}/valorant_intel.duckdb
+        run: |
+          if [[ ! -s "$DOWNLOAD_PATH" ]]; then
+            echo "::error::Database file is missing or empty; refusing to build or publish."
+            exit 1
+          fi
+          if [[ ! "${EXPECTED_DATABASE_SHA256:-}" =~ ^[[:xdigit:]]{64}$ ]]; then
+            echo "::error::Expected database SHA-256 is missing or malformed; refusing to build or publish."
+            exit 1
+          fi
+          actual_sha256="$(sha256sum -- "$DOWNLOAD_PATH" | cut -d ' ' -f 1)"
+          if [[ ! "$actual_sha256" =~ ^[[:xdigit:]]{64}$ ]]; then
+            echo "::error::Calculated database SHA-256 is missing or malformed; refusing to build or publish."
+            exit 1
+          fi
+          expected_sha256="${EXPECTED_DATABASE_SHA256,,}"
+          actual_sha256="${actual_sha256,,}"
+          if [[ "$actual_sha256" != "$expected_sha256" ]]; then
+            echo "::error::Database SHA-256 mismatch; refusing to build or publish."
+            exit 1
+          fi
+          echo "Database SHA-256 verified."
+
+      - name: Prepare temporary Docker build context database
+        shell: bash
+        env:
+          DOWNLOAD_PATH: ${{ runner.temp }}/valorant_intel.duckdb
+          CLEANUP_MARKER: ${{ runner.temp }}/valorant-intel-db-staged
+        run: |
+          mkdir -p data
+          if [[ -e data/valorant_intel.duckdb ]]; then
+            echo "::error::Unexpected database already exists in the checkout; refusing to overwrite it."
+            exit 1
+          fi
+          touch "$CLEANUP_MARKER"
+          cp -- "$DOWNLOAD_PATH" data/valorant_intel.duckdb
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@b5ca514318bd6ebac0fb2aedd5d36ec1b5c232a2 # v3.10.0
+
+      - name: Log in to GHCR
+        uses: docker/login-action@74a5d142397b4f367a81961eba4e8cd7edddf772 # v3.4.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # This workflow does not verify GHCR package visibility; check it manually in GitHub Packages settings after the first push.
+      - name: Build and push linux/amd64 image
+        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ env.IMAGE }}
+
+      - name: Remove temporary database and build artifacts
+        if: always()
+        shell: bash
+        env:
+          DOWNLOAD_PATH: ${{ runner.temp }}/valorant_intel.duckdb
+          CURL_ERROR_PATH: ${{ runner.temp }}/database-download-error.txt
+          CLEANUP_MARKER: ${{ runner.temp }}/valorant-intel-db-staged
+        run: |
+          if [[ -f "$CLEANUP_MARKER" ]]; then
+            rm -f -- data/valorant_intel.duckdb
+          fi
+          rm -f -- \
+            "$CLEANUP_MARKER" \
+            "$DOWNLOAD_PATH" \
+            "$CURL_ERROR_PATH"
+
+          docker buildx prune --all --force >/dev/null 2>&1 || true
