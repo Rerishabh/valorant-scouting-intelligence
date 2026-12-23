@@ -1,7 +1,402 @@
 @import "tailwindcss";
 
+:root {
+  --page: #0D1117;
+  --surface: #151B23;
+  --subtle: #1C232E;
+  --border: #273140;
+  --primary: #F1F5F9;
+  --secondary: #94A3B8;
+  --muted: #64748B;
+}
+
 @layer base {
-  body {
-    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
   }
+
+  html {
+    color-scheme: dark;
+    background: var(--page);
+  }
+
+  body {
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    background: var(--page);
+    color: var(--primary);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-feature-settings: "tnum";
+    text-rendering: optimizeLegibility;
+  }
+
+  button,
+  input,
+  select,
+  summary {
+    transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid #FF4655;
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    color: var(--primary);
+    background: #7f1d2d;
+  }
+}
+
+.app-shell {
+  min-height: 100vh;
+  overflow-x: clip;
+  background: var(--page) !important;
+  color: var(--primary) !important;
+}
+
+.app-shell [class~="bg-[#0f1624]"],
+.app-shell [class~="bg-[#090d16]"],
+.app-shell [class~="bg-[#070b12]"],
+.app-shell [class~="bg-[#0b101b]/95"],
+.app-shell [class~="bg-white"] {
+  background-color: var(--surface) !important;
+}
+
+.app-shell [class~="bg-[#F1F5F9]"],
+.app-shell [class~="bg-slate-50"],
+.app-shell [class~="bg-slate-100"],
+.app-shell [class~="bg-slate-200"] {
+  background-color: var(--subtle) !important;
+}
+
+.app-shell [class~="border-slate-800"],
+.app-shell [class~="border-slate-700"],
+.app-shell [class~="border-slate-300"],
+.app-shell [class~="border-slate-200"],
+.app-shell [class~="border-slate-100"] {
+  border-color: var(--border) !important;
+}
+
+.app-shell [class~="text-white"],
+.app-shell [class~="text-slate-100"],
+.app-shell [class~="text-slate-950"],
+.app-shell [class~="text-slate-900"] {
+  color: var(--primary) !important;
+}
+
+.app-shell [class~="text-slate-200"] {
+  color: var(--secondary) !important;
+}
+
+.app-shell [class~="text-slate-300"],
+.app-shell [class~="text-slate-800"],
+.app-shell [class~="text-slate-700"],
+.app-shell [class~="text-slate-600"] {
+  color: var(--secondary) !important;
+}
+
+.app-shell [class~="text-slate-400"] {
+  color: var(--muted) !important;
+}
+
+.app-shell [class~="text-slate-500"] {
+  color: var(--muted) !important;
+}
+
+.app-shell [class~="bg-emerald-500"] {
+  background-color: #059669 !important;
+}
+
+.app-shell [class~="bg-emerald-50"] {
+  background-color: var(--subtle) !important;
+}
+
+.app-shell [class~="bg-slate-400"] {
+  background-color: var(--muted) !important;
+}
+
+.app-shell [class~="border-emerald-200"] {
+  border-color: var(--border) !important;
+}
+
+.app-shell [class~="text-sky-200"],
+.app-shell [class~="text-sky-300"],
+.app-shell [class~="text-sky-600"],
+.app-shell [class~="text-sky-700"],
+.app-shell [class~="text-sky-800"] {
+  color: #0284c7 !important;
+}
+
+.app-shell [class~="text-sky-400"] {
+  color: #0284c7 !important;
+}
+
+.app-shell [class~="text-amber-200"],
+.app-shell [class~="text-amber-300"] {
+  color: #92400e !important;
+}
+
+.app-shell [class~="text-amber-400"] {
+  color: #b45309 !important;
+}
+
+.app-shell [class~="text-emerald-200"],
+.app-shell [class~="text-emerald-300"],
+.app-shell [class~="text-emerald-700"],
+.app-shell [class~="text-emerald-800"] {
+  color: #059669 !important;
+}
+
+.app-shell [class~="text-emerald-400"] {
+  color: #059669 !important;
+}
+
+.app-shell [class~="text-rose-700"],
+.app-shell [class~="text-rose-600"] {
+  color: #e11d48 !important;
+}
+
+.app-shell [class~="text-rose-300"],
+.app-shell [class~="text-rose-400"] {
+  color: #b91c1c !important;
+}
+
+.app-shell [class~="border-rose-500/40"] {
+  border-color: #fecaca !important;
+}
+
+.app-shell [class~="bg-rose-500/10"] {
+  background-color: #fef2f2 !important;
+}
+
+.app-shell [class~="divide-slate-800/70"] > :not(:first-child),
+.app-shell [class~="divide-slate-800/60"] > :not(:first-child),
+.app-shell [class~="divide-slate-100"] > :not(:first-child) {
+  border-color: var(--border) !important;
+}
+
+.app-shell [class~="hover:bg-slate-800"]:hover,
+.app-shell [class~="hover:bg-slate-800/30"]:hover,
+.app-shell [class~="hover:bg-slate-50"]:hover,
+.app-shell [class~="hover:bg-slate-100"]:hover,
+.app-shell [class~="hover:bg-slate-200"]:hover {
+  background-color: var(--subtle) !important;
+}
+
+.app-shell [class~="hover:text-white"]:hover {
+  color: var(--primary) !important;
+}
+
+.app-shell details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  list-style: none;
+}
+
+.app-shell details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.app-shell details > summary::after {
+  content: "+";
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.app-shell details[open] > summary::after {
+  content: "−";
+}
+
+.app-shell ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.app-shell ::-webkit-scrollbar-track {
+  background: var(--subtle);
+}
+
+.app-shell ::-webkit-scrollbar-thumb {
+  border: 2px solid var(--subtle);
+  border-radius: 999px;
+  background: var(--border);
+}
+
+.app-shell ::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
+
+.app-shell {
+  background: var(--page) !important;
+  color: var(--primary) !important;
+}
+
+.app-shell > header {
+  border-color: var(--border) !important;
+  background: var(--surface) !important;
+}
+
+.app-shell [class~="bg-[#FAF7F2]"],
+.app-shell [class~="bg-[#FFFDF9]"],
+.app-shell [class~="bg-[#FFFDF9]/95"],
+.app-shell [class~="bg-white"] {
+  background-color: var(--surface) !important;
+}
+
+.app-shell [class~="bg-[#F1EBE1]"],
+.app-shell [class~="bg-slate-50"],
+.app-shell [class~="bg-slate-100"],
+.app-shell [class~="bg-slate-200"] {
+  background-color: var(--subtle) !important;
+}
+
+.app-shell [class~="bg-emerald-50"] {
+  background-color: #10291F !important;
+}
+
+.app-shell [class~="bg-rose-50"],
+.app-shell [class~="bg-rose-500/10"] {
+  background-color: #2A1820 !important;
+}
+
+.app-shell [class~="bg-sky-50"] {
+  background-color: #142531 !important;
+}
+
+.app-shell [class~="border-[#E8E0D5]"],
+.app-shell [class~="border-slate-800"],
+.app-shell [class~="border-slate-700"],
+.app-shell [class~="border-slate-300"],
+.app-shell [class~="border-slate-200"],
+.app-shell [class~="border-slate-100"],
+.app-shell [class~="border-emerald-200"],
+.app-shell [class~="border-rose-200"],
+.app-shell [class~="border-rose-500/40"] {
+  border-color: var(--border) !important;
+}
+
+.app-shell [class~="text-white"],
+.app-shell [class~="text-slate-100"],
+.app-shell [class~="text-slate-950"],
+.app-shell [class~="text-slate-900"],
+.app-shell [class~="text-slate-800"] {
+  color: var(--primary) !important;
+}
+
+.app-shell [class~="text-slate-300"],
+.app-shell [class~="text-slate-200"],
+.app-shell [class~="text-slate-700"],
+.app-shell [class~="text-slate-600"] {
+  color: var(--secondary) !important;
+}
+
+.app-shell [class~="text-slate-500"] {
+  color: var(--secondary) !important;
+}
+
+.app-shell [class~="text-slate-400"] {
+  color: var(--muted) !important;
+}
+
+.app-shell [class~="text-[#E11D48]"],
+.app-shell [class~="text-rose-700"],
+.app-shell [class~="text-rose-600"] {
+  color: #FF4655 !important;
+}
+
+.app-shell [class~="text-rose-300"],
+.app-shell [class~="text-rose-400"] {
+  color: #FF8A96 !important;
+}
+
+.app-shell [class~="text-amber-700"],
+.app-shell [class~="text-amber-800"],
+.app-shell [class~="text-amber-600"],
+.app-shell [class~="text-amber-500"],
+.app-shell [class~="text-amber-400"] {
+  color: #F59E0B !important;
+}
+
+.app-shell [class~="text-emerald-700"],
+.app-shell [class~="text-emerald-800"],
+.app-shell [class~="text-emerald-600"],
+.app-shell [class~="text-emerald-400"] {
+  color: #10B981 !important;
+}
+
+.app-shell [class~="text-sky-700"],
+.app-shell [class~="text-sky-600"],
+.app-shell [class~="text-sky-800"],
+.app-shell [class~="text-sky-400"] {
+  color: #38BDF8 !important;
+}
+
+.app-shell [class~="bg-emerald-500"] {
+  background-color: #10B981 !important;
+}
+
+.app-shell [class~="bg-slate-400"] {
+  background-color: var(--muted) !important;
+}
+
+.app-shell [class~="bg-[#E11D48]"],
+.app-shell [class~="bg-rose-600"] {
+  background-color: #FF4655 !important;
+}
+
+.app-shell [class~="bg-amber-400"],
+.app-shell [class~="bg-amber-500"] {
+  background-color: #F59E0B !important;
+}
+
+.app-shell [class~="divide-slate-800/70"] > :not(:first-child),
+.app-shell [class~="divide-slate-800/60"] > :not(:first-child),
+.app-shell [class~="divide-slate-100"] > :not(:first-child) {
+  border-color: var(--border) !important;
+}
+
+.app-shell [class~="hover:bg-slate-800"]:hover,
+.app-shell [class~="hover:bg-slate-800/30"]:hover,
+.app-shell [class~="hover:bg-slate-50"]:hover,
+.app-shell [class~="hover:bg-slate-100"]:hover,
+.app-shell [class~="hover:bg-slate-200"]:hover {
+  background-color: var(--subtle) !important;
+}
+
+.app-shell [class~="hover:border-rose-200"]:hover {
+  border-color: #FF4655 !important;
+}
+
+.app-shell [class~="hover:text-white"]:hover {
+  color: var(--primary) !important;
+}
+
+.app-shell [class~="placeholder:text-slate-400"]::placeholder {
+  color: var(--muted) !important;
+}
+
+.app-shell input,
+.app-shell select {
+  color-scheme: dark;
+}
+
+.app-shell table {
+  font-size: 0.875rem;
+}
+
+.app-shell table thead {
+  color: #CBD5E1 !important;
+}
+
+.app-shell table tbody td {
+  color: #E2E8F0 !important;
 }

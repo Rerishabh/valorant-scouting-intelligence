@@ -1,8 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Compass, Info, RotateCcw, Sparkles, ZoomIn, ZoomOut } from 'lucide-react';
+import { Compass, RotateCcw, Sparkles, ZoomIn, ZoomOut } from 'lucide-react';
 import { api } from '../api';
 import type { UtilityCluster, UtilityHeatmapResponse, UtilitySummaryResponse } from '../types';
 import { EvidenceBadge } from './EvidenceBadge';
+
+function formatCount(value: number | null | undefined): string {
+  return typeof value === 'number' && Number.isFinite(value) ? value.toLocaleString() : '—';
+}
 
 export function UtilityMapView() {
   const [playerId, setPlayerId] = useState<string>('');
@@ -103,27 +107,28 @@ export function UtilityMapView() {
   const vbY = Math.max(-svgSize * 0.5, Math.min(svgSize * 1.5 - viewBoxSize, (svgSize - viewBoxSize) / 2 - pan.y));
 
   return (
-    <div className="space-y-6">
+    <div className="w-full min-w-0 space-y-6">
       {/* Header + Filters */}
-      <div className="flex flex-col gap-4 rounded-xl border border-slate-800 bg-[#0f1624] p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex min-w-0 flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="flex items-center gap-2 text-lg font-semibold text-white">
-            <Compass className="h-5 w-5 text-sky-400" />
-            Utility Intelligence & Spatial Map
+          <p className="mb-1 text-xs font-semibold uppercase tracking-[0.16em] text-sky-700">Ability patterns</p>
+          <h2 className="flex items-center gap-2 text-xl font-semibold text-slate-900">
+            <Compass className="h-5 w-5 text-sky-600" />
+            Utility Map
           </h2>
-          <p className="mt-0.5 text-xs text-slate-400">
-            Filtered to <code>quality='ok'</code> ability casts with interpolated 3D position and aim vectors.
+          <p className="mt-1 text-sm text-slate-500">
+            Filtered to <code>quality='ok'</code> ability casts with interpolated position and aim vectors.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex min-w-0 flex-wrap items-center gap-2.5">
           <input
             type="text"
             list="util-players"
             placeholder="Filter player_id..."
             value={playerId}
             onChange={(e) => setPlayerId(e.target.value)}
-            className="w-36 rounded-lg border border-slate-700 bg-[#090d16] px-2.5 py-1.5 text-xs text-slate-200 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
+            className="w-36 rounded-md border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-700 placeholder:text-slate-400 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600/20"
           />
           <datalist id="util-players">
             {uniquePlayers.map((pid) => (
@@ -137,7 +142,7 @@ export function UtilityMapView() {
             placeholder="Filter ability..."
             value={ability}
             onChange={(e) => setAbility(e.target.value)}
-            className="w-36 rounded-lg border border-slate-700 bg-[#090d16] px-2.5 py-1.5 text-xs text-slate-200 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
+            className="w-36 rounded-md border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-700 placeholder:text-slate-400 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600/20"
           />
           <datalist id="util-abilities">
             {uniqueAbilities.map((ab) => (
@@ -148,7 +153,7 @@ export function UtilityMapView() {
           <select
             value={limit}
             onChange={(e) => setLimit(Number(e.target.value))}
-            className="rounded-lg border border-slate-700 bg-[#090d16] px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-500 focus:outline-none"
+            className="rounded-md border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-700 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-600/20"
           >
             <option value={100}>Limit: 100</option>
             <option value={250}>Limit: 250</option>
@@ -163,7 +168,7 @@ export function UtilityMapView() {
                 setPlayerId('');
                 setAbility('');
               }}
-              className="rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-slate-800 hover:text-white"
+              className="rounded-md border border-slate-300 px-2.5 py-2 text-sm text-slate-600 hover:bg-slate-50 hover:text-slate-900"
             >
               Show All
             </button>
@@ -171,35 +176,28 @@ export function UtilityMapView() {
         </div>
       </div>
 
-      <div className="flex items-start gap-2.5 rounded-lg border border-sky-500/20 bg-sky-500/5 px-4 py-2.5 text-xs text-sky-200/90">
-        <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-400" />
-        <span>
-          Spatial clusters represent <strong>recurring observed cast locations</strong> grouped by 2D proximity, not inferred tactical intent. Click any amber cluster centroid to inspect its normalized aim vector and contributing <code>grid_event_id</code>s.
-        </span>
-      </div>
-
       {error && (
-        <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-300">
+        <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-700">
           {error}
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+      <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-3">
         {/* 2D Spatial Scatter Map */}
-        <div className="rounded-xl border border-slate-800 bg-[#0f1624] p-4 lg:col-span-2">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+        <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:col-span-2">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-500">
             <span>
-              Observed Casts: <strong className="text-white">{heatmap?.point_count ?? 0}</strong> | Clusters:{' '}
-              <strong className="text-amber-300">{heatmap?.cluster_count ?? 0}</strong>
+              Observed casts: <strong className="text-slate-900 tabular-nums">{formatCount(heatmap?.point_count)}</strong> · Clusters:{' '}
+              <strong className="text-amber-700 tabular-nums">{formatCount(heatmap?.cluster_count)}</strong>
             </span>
 
             <div className="flex items-center gap-2">
               <span className="hidden items-center gap-3 sm:flex mr-2">
                 <span className="flex items-center gap-1">
-                  <span className="inline-block h-2 w-2 rounded-full bg-sky-400" /> Cast + Aim
+                  <span className="inline-block h-2 w-2 rounded-full bg-[#38BDF8]" /> Cast + Aim
                 </span>
                 <span className="flex items-center gap-1">
-                  <span className="inline-block h-2.5 w-2.5 rounded-full border border-amber-300 bg-amber-400/30" /> Cluster
+                  <span className="inline-block h-2.5 w-2.5 rounded-full border border-amber-500 bg-amber-400" /> Cluster
                 </span>
               </span>
               <button
@@ -207,7 +205,7 @@ export function UtilityMapView() {
                 onClick={() => setZoom((z) => Math.min(4, +(z + 0.5).toFixed(1)))}
                 title="Zoom in"
                 aria-label="Zoom in"
-                className="rounded border border-slate-700 bg-[#090d16] p-1 text-slate-300 hover:bg-slate-800 hover:text-white"
+                className="rounded-md border border-slate-300 bg-white p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
               >
                 <ZoomIn className="h-3.5 w-3.5" />
               </button>
@@ -216,7 +214,7 @@ export function UtilityMapView() {
                 onClick={() => setZoom((z) => Math.max(1, +(z - 0.5).toFixed(1)))}
                 title="Zoom out"
                 aria-label="Zoom out"
-                className="rounded border border-slate-700 bg-[#090d16] p-1 text-slate-300 hover:bg-slate-800 hover:text-white"
+                className="rounded-md border border-slate-300 bg-white p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
               >
                 <ZoomOut className="h-3.5 w-3.5" />
               </button>
@@ -228,7 +226,7 @@ export function UtilityMapView() {
                 }}
                 title="Reset zoom and pan"
                 aria-label="Reset zoom and pan"
-                className="rounded border border-slate-700 bg-[#090d16] px-2 py-1 text-[11px] text-slate-300 hover:bg-slate-800 hover:text-white inline-flex items-center gap-1"
+                className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900"
               >
                 <RotateCcw className="h-3 w-3" />
                 {zoom.toFixed(1)}x
@@ -236,19 +234,26 @@ export function UtilityMapView() {
             </div>
           </div>
 
-          <div className="flex justify-center overflow-hidden rounded-lg border border-slate-800 bg-[#070b12]">
+          <p className="mb-3 text-sm leading-relaxed text-slate-500">
+            <span className="font-semibold text-slate-700">2D coordinate-space plot · quality=&apos;ok&apos; casts · Not a calibrated game-map overlay</span>{' '}
+            Clusters are recurring coordinate-space cast locations only; they do not establish site executes, defensive anchors, or recommended placements.
+          </p>
+
+          <div className="flex min-w-0 justify-center overflow-hidden rounded-lg border border-[#273140] bg-[#0B0F14]">
             {loading ? (
-              <div className="flex h-[560px] items-center justify-center text-xs text-slate-400">
+              <div className="flex aspect-square min-h-[300px] w-full max-w-[560px] items-center justify-center text-sm text-slate-300">
                 Loading spatial cast map...
               </div>
             ) : !heatmap || heatmap.points.length === 0 ? (
-              <div className="flex h-[560px] items-center justify-center text-xs text-slate-400">
+              <div className="flex aspect-square min-h-[300px] w-full max-w-[560px] items-center justify-center px-6 text-center text-sm text-slate-300">
                 No spatial cast points match the current filters.
               </div>
             ) : (
               <svg
                 viewBox={`${vbX} ${vbY} ${viewBoxSize} ${viewBoxSize}`}
-                className="h-[560px] w-full max-w-[560px] cursor-grab active:cursor-grabbing select-none"
+                aria-label="2D coordinate-space plot of utility casts and aim vectors"
+                role="group"
+                className="aspect-square h-auto min-w-0 w-full max-w-[560px] touch-none cursor-grab select-none active:cursor-grabbing"
                 onPointerDown={(e) => {
                   dragStart.current = { x: e.clientX, y: e.clientY, panX: pan.x, panY: pan.y };
                 }}
@@ -273,7 +278,7 @@ export function UtilityMapView() {
                       y1={0}
                       x2={svgSize * frac}
                       y2={svgSize}
-                      stroke="#1e293b"
+                      stroke="#1E293B"
                       strokeDasharray="3 3"
                     />
                     <line
@@ -281,7 +286,7 @@ export function UtilityMapView() {
                       y1={svgSize * frac}
                       x2={svgSize}
                       y2={svgSize * frac}
-                      stroke="#1e293b"
+                      stroke="#1E293B"
                       strokeDasharray="3 3"
                     />
                   </g>
@@ -300,12 +305,12 @@ export function UtilityMapView() {
                           y1={cy}
                           x2={cx + (pt.view_x ?? 0) * (12 / Math.sqrt(zoom))}
                           y2={cy - (pt.view_y ?? 0) * (12 / Math.sqrt(zoom))}
-                          stroke="#38bdf8"
+                          stroke="#38BDF8"
                           strokeOpacity={0.55}
                           strokeWidth={1.1 / Math.sqrt(zoom)}
                         />
                       )}
-                      <circle cx={cx} cy={cy} r={2.4 / Math.sqrt(zoom)} fill="#38bdf8" fillOpacity={0.8}>
+                      <circle cx={cx} cy={cy} r={2.2 / Math.sqrt(zoom)} fill="#38BDF8" fillOpacity={0.9}>
                         <title>{`${pt.ability} | player ${pt.player_id} | ${pt.grid_event_id}`}</title>
                       </circle>
                     </g>
@@ -316,7 +321,7 @@ export function UtilityMapView() {
                 {heatmap.clusters.map((cl, idx) => {
                   const cx = toSvgX(cl.centroid_x);
                   const cy = toSvgY(cl.centroid_y);
-                  const radius = Math.min(18, 4.5 + Math.sqrt(cl.cast_count) * 2.1) / Math.sqrt(zoom);
+                  const radius = Math.min(13, 3.5 + Math.sqrt(cl.cast_count) * 1.5) / Math.sqrt(zoom);
                   const isSelected =
                     selectedCluster?.centroid_x === cl.centroid_x &&
                     selectedCluster?.centroid_y === cl.centroid_y;
@@ -324,18 +329,27 @@ export function UtilityMapView() {
                     <g
                       key={`${cl.centroid_x}-${cl.centroid_y}-${idx}`}
                       className="cursor-pointer"
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Select cluster with ${cl.cast_count} casts`}
                       onClick={(e) => {
                         e.stopPropagation();
                         setSelectedCluster(cl);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setSelectedCluster(cl);
+                        }
                       }}
                     >
                       <circle
                         cx={cx}
                         cy={cy}
                         r={radius}
-                        fill="#f59e0b"
-                        fillOpacity={isSelected ? 0.45 : 0.18}
-                        stroke={isSelected ? '#ffffff' : '#fbbf24'}
+                        fill="#F59E0B"
+                        fillOpacity={isSelected ? 0.95 : 0.86}
+                        stroke={isSelected ? '#FF4655' : '#F59E0B'}
                         strokeWidth={(isSelected ? 2 : 1.25) / Math.sqrt(zoom)}
                       />
                       {cl.mean_view_x !== null && cl.mean_view_y !== null && (
@@ -344,7 +358,7 @@ export function UtilityMapView() {
                           y1={cy}
                           x2={cx + cl.mean_view_x * (radius + 10 / Math.sqrt(zoom))}
                           y2={cy - cl.mean_view_y * (radius + 10 / Math.sqrt(zoom))}
-                          stroke="#fbbf24"
+                          stroke="#F59E0B"
                           strokeWidth={1.6 / Math.sqrt(zoom)}
                         />
                       )}
@@ -354,7 +368,7 @@ export function UtilityMapView() {
                         textAnchor="middle"
                         fontSize={9 / Math.sqrt(zoom)}
                         fontWeight={700}
-                        fill="#fef3c7"
+                        fill="#0B0F14"
                       >
                         {cl.cast_count}
                       </text>
@@ -368,31 +382,31 @@ export function UtilityMapView() {
 
         {/* Cluster Inspector + Summary Table */}
         <div className="space-y-4">
-          <div className="rounded-xl border border-slate-800 bg-[#0f1624] p-4">
-            <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-white">
-              <Sparkles className="h-4 w-4 text-amber-400" />
+          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-900">
+              <Sparkles className="h-4 w-4 text-amber-700" />
               Cluster Evidence Inspector
             </h3>
             {!selectedCluster ? (
-              <p className="text-xs text-slate-400">
+              <p className="rounded-md bg-slate-50 p-3 text-sm leading-relaxed text-slate-500">
                 Click any numbered amber cluster on the map to inspect its centroid, normalized mean aim vector, and copy contributing <code>grid_event_id</code>s.
               </p>
             ) : (
-              <div className="space-y-2 text-xs">
-                <div className="grid grid-cols-2 gap-2 rounded-lg bg-[#090d16] p-2.5">
+              <div className="space-y-2 text-sm">
+                <div className="grid grid-cols-2 gap-2 rounded-lg border border-slate-200 bg-slate-50 p-2.5">
                   <div>
                     <span className="text-slate-400">Centroid:</span>{' '}
-                    <span className="font-mono text-white">
+                    <span className="font-mono text-slate-900">
                       ({selectedCluster.centroid_x}, {selectedCluster.centroid_y})
                     </span>
                   </div>
                   <div>
                     <span className="text-slate-400">Cast Count:</span>{' '}
-                    <span className="font-semibold text-amber-300">{selectedCluster.cast_count}</span>
+                    <span className="font-semibold tabular-nums text-amber-700">{formatCount(selectedCluster.cast_count)}</span>
                   </div>
                   <div className="col-span-2">
                     <span className="text-slate-400">Normalized Mean Aim:</span>{' '}
-                    <span className="font-mono text-sky-300">
+                    <span className="font-mono text-sky-800">
                       {selectedCluster.mean_view_x !== null
                         ? `(${selectedCluster.mean_view_x}, ${selectedCluster.mean_view_y}, ${selectedCluster.mean_view_z})`
                         : 'N/A'}
@@ -400,10 +414,10 @@ export function UtilityMapView() {
                   </div>
                 </div>
                 <div>
-                  <div className="mb-1 text-[11px] font-medium text-slate-400">
+                  <div className="mb-1 text-xs font-medium text-slate-500">
                     Contributing <code>grid_event_id</code>s ({selectedCluster.grid_event_ids.length}) — click to copy:
                   </div>
-                  <div className="flex max-h-36 flex-wrap gap-1 overflow-y-auto rounded border border-slate-800 bg-[#090d16] p-2">
+                  <div className="flex max-h-36 flex-wrap gap-1 overflow-y-auto rounded border border-slate-200 bg-white p-2">
                     {selectedCluster.grid_event_ids.map((id) => (
                       <EvidenceBadge key={id} label="" value={id} variant="amber" truncateAt={14} />
                     ))}
@@ -413,21 +427,21 @@ export function UtilityMapView() {
             )}
           </div>
 
-          <div className="rounded-xl border border-slate-800 bg-[#0f1624] p-4">
-            <h3 className="mb-2 text-sm font-semibold text-white">
-              Ability Usage Summary ({summary?.total_casts ?? 0} casts)
+          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <h3 className="mb-2 text-sm font-semibold text-slate-900">
+              Ability Usage Summary ({formatCount(summary?.total_casts)} casts)
             </h3>
             <div className="max-h-72 overflow-x-auto overflow-y-auto pr-1">
-              <table className="w-full min-w-[260px] text-left text-xs">
-                <thead className="sticky top-0 bg-[#0f1624] border-b border-slate-800 text-slate-400">
+              <table className="w-full min-w-[260px] text-left text-sm">
+                <thead className="sticky top-0 border-b border-slate-200 bg-slate-50 text-slate-500">
                   <tr>
-                    <th className="px-2 py-1.5 font-medium">Ability</th>
-                    <th className="px-2 py-1.5 font-medium">Player</th>
-                    <th className="px-2 py-1.5 text-right font-medium">Uses</th>
-                    <th className="px-2 pr-3 py-1.5 text-right font-medium whitespace-nowrap">Avg Chg</th>
+                    <th className="px-2 py-2 font-medium">Ability</th>
+                    <th className="px-2 py-2 font-medium">Player</th>
+                    <th className="px-2 py-2 text-right font-medium">Uses</th>
+                    <th className="px-2 pr-3 py-2 text-right font-medium whitespace-nowrap">Avg Chg</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/60">
+                <tbody className="divide-y divide-slate-100">
                   {(summary?.items ?? []).slice(0, 25).map((it, i) => (
                     <tr
                       key={`${it.ability}-${it.player_id}-${i}`}
@@ -435,12 +449,12 @@ export function UtilityMapView() {
                         if (it.player_id) setPlayerId(it.player_id);
                         if (it.ability) setAbility(it.ability);
                       }}
-                      className="cursor-pointer hover:bg-sky-500/10"
+                      className="cursor-pointer hover:bg-slate-50"
                     >
-                      <td className="px-2 py-1.5 font-medium text-sky-300">{it.ability ?? '—'}</td>
-                      <td className="px-2 py-1.5 text-slate-300">{it.player_id ?? '—'}</td>
-                      <td className="px-2 py-1.5 text-right tabular-nums text-white">{it.usage_count}</td>
-                      <td className="px-2 pr-3 py-1.5 text-right tabular-nums text-slate-400 whitespace-nowrap">
+                      <td className="px-2 py-2 font-medium text-slate-800">{it.ability ?? '—'}</td>
+                      <td className="px-2 py-2 text-slate-600">{it.player_id ?? '—'}</td>
+                      <td className="px-2 py-2 text-right tabular-nums text-slate-800">{it.usage_count}</td>
+                      <td className="px-2 pr-3 py-2 text-right tabular-nums whitespace-nowrap text-slate-500">
                         {it.avg_charges_consumed !== null ? it.avg_charges_consumed.toFixed(2) : '—'}
                       </td>
                     </tr>

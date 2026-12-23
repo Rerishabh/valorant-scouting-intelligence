@@ -9,9 +9,9 @@ interface EvidenceBadgeProps {
 }
 
 const VARIANT_CLASSES: Record<'sky' | 'amber' | 'slate', string> = {
-  sky: 'border-sky-500/30 bg-sky-500/10 text-sky-200 hover:bg-sky-500/20',
-  amber: 'border-amber-500/30 bg-amber-500/10 text-amber-200 hover:bg-amber-500/20',
-  slate: 'border-slate-700 bg-slate-800/80 text-slate-300 hover:bg-slate-700/80',
+  sky: 'border-[#334155] bg-[#1C232E] text-[#CBD5E1] hover:bg-[#273140]',
+  amber: 'border-[#334155] bg-[#1C232E] text-[#CBD5E1] hover:bg-[#273140]',
+  slate: 'border-[#334155] bg-[#1C232E] text-[#CBD5E1] hover:bg-[#273140]',
 };
 
 export function EvidenceBadge({
@@ -43,14 +43,14 @@ export function EvidenceBadge({
       onClick={handleCopy}
       title={`${label}: ${value} (click to copy)`}
       aria-label={`Copy ${label} ${value}`}
-      className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[10px] transition-colors ${VARIANT_CLASSES[variant]}`}
+      className={`inline-flex max-w-full items-center gap-1 rounded border px-2 py-1 font-mono text-[10px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4655] ${VARIANT_CLASSES[variant]}`}
     >
       <span>
         {label ? `${label}:` : ''}
         {display}
       </span>
       {copied ? (
-        <span className="inline-flex items-center gap-0.5 text-emerald-300 font-sans font-medium">
+        <span aria-live="polite" className="inline-flex items-center gap-0.5 font-sans font-medium text-[#10B981]">
           <Check className="h-2.5 w-2.5" />
           Copied
         </span>
