@@ -1,0 +1,10 @@
+duckdb
+zstandard
+fastapi
+uvicorn
+pandas
+numpy
+shapely
+pydantic
+pytest
+httpx
