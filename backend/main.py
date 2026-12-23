@@ -10,6 +10,8 @@ from typing import Iterator, Literal
 import duckdb
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from analytics.operator_profiler import (
@@ -26,6 +28,7 @@ logger = logging.getLogger("backend")
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DB_RELATIVE = Path("data/valorant_intel.duckdb")
+DIST_DIR = REPO_ROOT / "frontend" / "dist"
 
 
 def resolve_db_path() -> Path:
@@ -418,3 +421,31 @@ def utility_heatmap(
     """Return spatial cast points and observed recurring cast clusters."""
     result = get_utility_heatmap(conn, player_id=player_id, ability=ability, limit=limit)
     return UtilityHeatmapResponse(**result)
+
+
+def _configure_frontend(application: FastAPI, dist_dir: Path) -> None:
+    """Serve the built frontend when its production assets are available."""
+    frontend_dir = dist_dir.resolve()
+    index_path = frontend_dir / "index.html"
+    assets_dir = frontend_dir / "assets"
+    if not index_path.is_file() or not assets_dir.is_dir():
+        return
+
+    application.mount("/assets", StaticFiles(directory=assets_dir), name="frontend-assets")
+
+    @application.get("/{frontend_path:path}", include_in_schema=False)
+    async def serve_frontend(frontend_path: str) -> FileResponse:
+        if frontend_path == "api" or frontend_path.startswith("api/"):
+            raise HTTPException(status_code=404, detail="Not Found")
+
+        requested_path = (frontend_dir / frontend_path).resolve()
+        if not requested_path.is_relative_to(frontend_dir):
+            raise HTTPException(status_code=404, detail="Not Found")
+        if requested_path.is_file():
+            return FileResponse(requested_path)
+        if Path(frontend_path).suffix:
+            raise HTTPException(status_code=404, detail="Not Found")
+        return FileResponse(index_path)
+
+
+_configure_frontend(app, DIST_DIR)
