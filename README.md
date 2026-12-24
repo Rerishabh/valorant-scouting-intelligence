@@ -2,6 +2,10 @@
 
 # VALORANT Tactical Intelligence Suite
 
+
+[![Watch the demo video](https://img.youtube.com/vi/43_9MFVF7Jc/maxresdefault.jpg)](https://youtu.be/43_9MFVF7Jc)
+
+
 **Cloud9 x JetBrains: Sky's The Limit Hackathon 2026**
 
 An evidence-backed VALORANT scouting and analytics platform that turns GRID match events and ability supplements into traceable Operator, utility, and round-level views. The goal is to help tactical analysts explore what the available records show—not to predict outcomes or claim a competitive advantage.
